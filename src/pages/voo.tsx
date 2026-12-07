@@ -22,7 +22,7 @@ import { Sources, compute } from '../lib/integration/integration';
 import { FlightData, baselineFrom, compassHeadings, flightFromSaved } from '../lib/flight/flight';
 import { rumoTitle, sameRumo } from '../lib/flight/rumoTitle';
 import useJornada from '../hooks/useJornada';
-import { SESSOES, renewedToday, sessaoStatus, today } from '../lib/jornada';
+import { SESSOES, VISITA, renewedToday, sessaoStatus, today, visitaAberta } from '../lib/jornada';
 
 export default function FlightPage() {
   const { user } = useAuth();
@@ -198,6 +198,16 @@ export default function FlightPage() {
                   );
                 })}
               </ol>
+              {jornada && visitaAberta(jornada) && (
+                <Link href="/jornada/visita" className="flex items-center gap-3 rounded-xl border border-indigo-200 bg-indigo-50 hover:border-indigo-400 p-3 no-underline">
+                  <span className="w-9 h-9 rounded-full grid place-items-center text-lg shrink-0 bg-indigo-600 text-white" aria-hidden="true">🏛</span>
+                  <span className="flex flex-col flex-1">
+                    <span className="font-semibold text-gray-900">{VISITA.titulo}</span>
+                    <span className="text-xs text-gray-600">Todos os dias, uns {VISITA.minutos} minutos. {VISITA.resumo}</span>
+                  </span>
+                  <span className={`text-xs font-semibold shrink-0 ${VISITA.audio ? 'text-indigo-700' : 'text-gray-400'}`}>{VISITA.audio ? 'visitar hoje' : 'em gravação'}</span>
+                </Link>
+              )}
             </section>
           )}
           {(!flight || newFlight) && row !== undefined && !preselect && (

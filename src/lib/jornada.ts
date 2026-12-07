@@ -15,6 +15,8 @@ export interface JornadaMeta {
   sabio?: { texto: string; em: string };
   /** Como é o Palácio Mental, escrito depois da sessão do Dia 7 */
   palacio?: PalacioNota;
+  /** Visitas ao Palácio depois da Primeira Jornada (as mais recentes) */
+  visitas?: VisitaLog[];
   /** Data em que pediu para ser avisado(a) quando o app chegar */
   listaApp?: string;
 }
@@ -25,6 +27,26 @@ export interface PalacioNota {
   sala: string; // a primeira sala de guardar e o que ficou nela
   em: string; // YYYY-MM-DD
 }
+
+/** Uma Visita ao Palácio: as notas antes e depois e o que a pessoa criou e guardou */
+export interface VisitaLog {
+  data: string; // YYYY-MM-DD (fuso local)
+  antes: number;
+  depois: number | null;
+  acrescentei?: string; // o que acrescentou ao Palácio
+  guardei?: string; // o que guardou na sala de guardar
+}
+
+/** A Visita ao Palácio: áudio diário e gratuito, aberto a quem terminou a Primeira Jornada */
+export const VISITA = {
+  titulo: 'Visita ao Palácio',
+  resumo: 'Volte ao Santuário, reencontre o Sábio, acrescente uma coisa ao seu Palácio e guarde algo na sua sala de guardar.',
+  audio: '/audio/visita-ao-palacio.mp3' as string | null, // null = ainda em gravação
+  minutos: 15
+};
+
+/** A Visita se abre depois que o Dia 7 foi feito */
+export const visitaAberta = (j: JornadaMeta) => (j.sessoes ?? []).some((l) => l.dia === DIA_PALACIO);
 
 /** Dia em que o Palácio começa; só nele o campo se abre */
 export const DIA_PALACIO = 7;
