@@ -41,8 +41,8 @@ export interface VisitaLog {
 export const VISITA = {
   titulo: 'Visita ao Palácio',
   resumo: 'Volte ao Santuário, reencontre o Sábio, acrescente uma coisa ao seu Palácio e guarde algo na sua sala de guardar.',
-  audio: null as string | null, // null = ainda em gravação
-  minutos: 14
+  audio: '/audio/visita-ao-palacio.mp3' as string | null, // null = ainda em gravação
+  minutos: 15
 };
 
 /** A Visita se abre depois que o Dia 7 foi feito */
