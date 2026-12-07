@@ -68,7 +68,9 @@ export default function JornadaHub() {
               <p className="m-0 flex-1 text-[15px] text-purple-50">
                 Rumo escolhido na sua Carta: <strong className="text-white">{escolhido}</strong>
                 <span className="block mt-1 text-sm text-purple-200">
-                  De dia, você pratica este rumo e anota no Diário de Bordo. À noite, as sessões guiadas ajudam a relaxar fundo e a manter o foco nele.
+                  Seja qual for o rumo, a Primeira Jornada começa igual para todos os navegantes: os mesmos passos abaixo e as mesmas sessões guiadas, que ensinam a
+                  relaxar fundo e a manter o foco e a constância. O que muda é o que você pratica de dia: as práticas próprias deste rumo, que você escolhe e anota no
+                  Diário de Bordo, no passo 3.
                 </span>
               </p>
               <Link href="/carta" className="text-sm font-semibold text-purple-200 hover:text-white underline w-fit">
