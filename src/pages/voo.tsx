@@ -20,6 +20,7 @@ import { resultFromSaved } from '../lib/psych/miniIpip';
 import { purposeFromSaved } from '../lib/purpose/purpose';
 import { Sources, compute } from '../lib/integration/integration';
 import { FlightData, baselineFrom, compassHeadings, flightFromSaved } from '../lib/flight/flight';
+import { rumoTitle, sameRumo } from '../lib/flight/rumoTitle';
 import useJornada from '../hooks/useJornada';
 import { SESSOES, renewedToday, sessaoStatus, today } from '../lib/jornada';
 
@@ -73,6 +74,13 @@ export default function FlightPage() {
   const vision = typeof sources?.purpose?.respostas?.meta_dia === 'string' ? (sources.purpose.respostas.meta_dia as string) : undefined;
 
   const save = async (f: FlightData) => {
+    // Ao começar uma Jornada nova por cima de outra, o Diário anterior fica guardado em "anteriores"
+    if (newFlight && flight) {
+      const { anteriores = [], ...antiga } = flight;
+      f = { ...f, anteriores: [...anteriores, antiga].slice(-10) };
+    } else if (flight?.anteriores && !f.anteriores) {
+      f = { ...f, anteriores: flight.anteriores };
+    }
     const ok = await markAnalysisComplete('flight', f, false);
     if (ok) {
       setFlight(f);
@@ -111,6 +119,22 @@ export default function FlightPage() {
                 <Link href={`/jornada${router.asPath.includes('?') ? router.asPath.slice(router.asPath.indexOf('?')) : ''}`} className="inline-flex items-center justify-center min-h-[48px] px-6 rounded-lg bg-purple-600 text-white font-semibold hover:bg-purple-700 w-fit">
                   Ir para a Primeira Jornada
                 </Link>
+              </div>
+            ) : flight && !newFlight && preselect && !sameRumo(flight, preselect) ? (
+              <div className="flex flex-col gap-4 items-start">
+                <p className="m-0 text-xs font-semibold uppercase tracking-wider text-purple-700">Trocar de rumo?</p>
+                <p className="m-0 text-[17px] leading-relaxed text-gray-900">
+                  A sua Jornada segue hoje o rumo <strong>{rumoTitle(flight.rumo, flight.area)}</strong>. Na Carta, você escolheu <strong>{rumoTitle(preselect.rumo, preselect.area)}</strong>.
+                </p>
+                <p className="m-0 text-sm text-gray-600">Se trocar, você monta uma Jornada nova com o novo rumo. O Diário de Bordo de agora fica guardado, e as sessões guiadas continuam de onde você parou.</p>
+                <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                  <button type="button" onClick={() => setNewFlight(true)} className="min-h-[48px] px-6 rounded-lg bg-purple-600 text-white font-semibold hover:bg-purple-700">
+                    Trocar para {rumoTitle(preselect.rumo, preselect.area)}
+                  </button>
+                  <button type="button" onClick={() => router.replace('/voo')} className="min-h-[48px] px-6 rounded-lg border border-purple-300 text-purple-800 font-semibold hover:bg-purple-50">
+                    Continuar no rumo atual
+                  </button>
+                </div>
               </div>
             ) : flight && !newFlight && jornada && !renewedToday(jornada) ? (
               <div className="flex flex-col gap-4 items-start">

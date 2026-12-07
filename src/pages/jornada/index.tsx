@@ -6,6 +6,7 @@ import { useRouter } from 'next/router';
 import { BookOpen, CheckCircle2, Compass, Lock, PenLine } from 'lucide-react';
 import JornadaShell from '../../components/jornada/JornadaShell';
 import useJornada from '../../hooks/useJornada';
+import { rumoTitle } from '../../lib/flight/rumoTitle';
 
 export default function JornadaHub() {
   const router = useRouter();
@@ -14,6 +15,7 @@ export default function JornadaHub() {
   if (typeof router.query.rumo === 'string') q.set('rumo', router.query.rumo);
   if (typeof router.query.area === 'string') q.set('area', router.query.area);
   const qs = q.toString() ? `?${q.toString()}` : '';
+  const escolhido = typeof router.query.rumo === 'string' ? rumoTitle(router.query.rumo, typeof router.query.area === 'string' ? router.query.area : undefined) : null;
 
   const cards = j && [
     {
@@ -60,6 +62,20 @@ export default function JornadaHub() {
         <p className="text-purple-100">Carregando...</p>
       ) : (
         <div className="flex flex-col gap-4">
+          {escolhido && (
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 rounded-2xl border border-purple-300/60 bg-purple-900/40 p-4 sm:p-5">
+              <Compass className="w-6 h-6 text-purple-200 shrink-0" aria-hidden="true" />
+              <p className="m-0 flex-1 text-[15px] text-purple-50">
+                Rumo escolhido na sua Carta: <strong className="text-white">{escolhido}</strong>
+                <span className="block mt-1 text-sm text-purple-200">
+                  De dia, você pratica este rumo e anota no Diário de Bordo. À noite, as sessões guiadas ajudam a relaxar fundo e a manter o foco nele.
+                </span>
+              </p>
+              <Link href="/carta" className="text-sm font-semibold text-purple-200 hover:text-white underline w-fit">
+                trocar de rumo
+              </Link>
+            </div>
+          )}
           {cards.map((c) => {
             const Icon = c.icon;
             const body = (
