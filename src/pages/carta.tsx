@@ -16,6 +16,7 @@ import { purposeFromSaved } from '../lib/purpose/purpose';
 import { birthInputFromSaved, computeTraditions } from '../lib/astro';
 import { Sources, compute } from '../lib/integration/integration';
 import { buildLetter } from '../lib/integration/letter';
+import { flightFromSaved } from '../lib/flight/flight';
 
 export default function CartaPage() {
   const { user } = useAuth();
@@ -28,7 +29,7 @@ export default function CartaPage() {
       try {
         const { data, error: dbError } = await supabase
           .from('onboarding_progress')
-          .select('birth_data, biohacking_data, psychological_data, cognitive_data, purpose_data')
+          .select('birth_data, biohacking_data, psychological_data, cognitive_data, purpose_data, flight_data')
           .eq('user_id', user.id)
           .order('updated_at', { ascending: false })
           .limit(1);
@@ -66,6 +67,7 @@ export default function CartaPage() {
     const first = full.split(/\s+/)[0] ?? '';
     return first ? first.charAt(0).toUpperCase() + first.slice(1).toLowerCase() : '';
   }, [row, user]);
+  const currentFlight = useMemo(() => flightFromSaved(row?.flight_data), [row]);
   const empty = letter && !letter.strengths.length && !letter.central && !letter.lever && !letter.headings.length;
 
   const saveFeedback = async (resposta: string, texto: string) => {
@@ -103,7 +105,9 @@ export default function CartaPage() {
             </div>
           )}
           {letter && !empty && (
-            <LetterView letter={letter} firstName={firstName} onFeedback={saveFeedback} initialFeedback={(user?.user_metadata as any)?.carta_feedback?.resposta ?? null} />
+            <LetterView letter={letter} firstName={firstName} onFeedback={saveFeedback} initialFeedback={(user?.user_metadata as any)?.carta_feedback?.resposta ?? null}
+              currentRumo={currentFlight ? { rumo: currentFlight.rumo, area: currentFlight.area } : null}
+            />
           )}
         </div>
       </div>

@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { ELEMENT_HAN } from '../../lib/astro';
 import { ELEMENT_MEANING, Letter, listPt } from '../../lib/integration/letter';
 import { DISPLAY_FONT } from '../traditions/ui';
+import { rumoTitle, sameRumo } from '../../lib/flight/rumoTitle';
 
 const PAPER = '#fbf7ee';
 const INK = '#2b2340';
@@ -78,13 +79,17 @@ export default function LetterView({
   letter,
   firstName,
   onFeedback,
-  initialFeedback
+  initialFeedback,
+  currentRumo
 }: {
   letter: Letter;
   firstName: string;
   onFeedback: (resposta: string, texto: string) => Promise<boolean>;
   initialFeedback?: string | null;
+  /** Rumo da Jornada que a pessoa já começou, se houver */
+  currentRumo?: { rumo: string; area?: string } | null;
 }) {
+  const [pick, setPick] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   const [resposta, setResposta] = useState<string | null>(initialFeedback ?? null);
   const [texto, setTexto] = useState('');
@@ -350,41 +355,6 @@ export default function LetterView({
         <span className="flex-1 h-px bg-current" /> ✦ <span className="flex-1 h-px bg-current" />
       </div>
 
-      {/* O que sugerimos */}
-      {headings.length > 0 && (
-        <section className="flex flex-col gap-4">
-          <h3 className="m-0 text-2xl sm:text-3xl font-semibold">O que sugerimos</h3>
-          <p className="m-0 text-[18px] leading-relaxed">Com tudo isso, este é o caminho que o seu mapa sugere, do mais forte para o mais leve:</p>
-          <div className="flex flex-col gap-2.5" style={{ fontFamily: 'Inter, sans-serif' }}>
-            {headings.map((h, i) => (
-              <Link
-                key={`${h.rumo}-${h.area ?? ''}`}
-                href={voo(h.rumo, h.area)}
-                className="flex items-start gap-3 rounded-xl border border-purple-200 bg-white/80 hover:bg-white hover:border-purple-400 p-4 no-underline transition-colors"
-              >
-                <span className="w-8 h-8 rounded-full grid place-items-center text-white text-sm font-bold shrink-0" style={{ background: i === 0 ? SEAL : '#7c3aed' }}>
-                  {i + 1}
-                </span>
-                <span className="flex flex-col gap-0.5">
-                  <span className="font-semibold text-gray-900">{h.title}</span>
-                  {h.reasons[0] && <span className="text-sm text-gray-600">{h.reasons[0]}</span>}
-                </span>
-                <span className="ml-auto text-purple-600 self-center" aria-hidden="true">
-                  →
-                </span>
-              </Link>
-            ))}
-          </div>
-          <p className="m-0 text-[18px] leading-relaxed">
-            Você não precisa fazer tudo. Escolha um, por sete dias, e veja o que acontece. A bússola aponta; o timoneiro é você.
-          </p>
-        </section>
-      )}
-
-      <div className="flex items-center gap-3 text-purple-300" aria-hidden="true">
-        <span className="flex-1 h-px bg-current" /> ✦ <span className="flex-1 h-px bg-current" />
-      </div>
-
       {/* Uma palavra final */}
       <section className="flex flex-col gap-3 text-[18px] leading-relaxed">
         <h3 className="m-0 text-2xl sm:text-3xl font-semibold">Uma palavra final</h3>
@@ -439,6 +409,69 @@ export default function LetterView({
           </>
         )}
       </section>
+
+      {/* O que sugerimos: vem no fim, depois da palavra final, da assinatura e do "faz sentido?", para a escolha ser o último gesto da Carta */}
+      {headings.length > 0 && (
+        <section className="flex flex-col gap-4">
+          <div className="flex items-center gap-3 text-purple-300" aria-hidden="true">
+            <span className="flex-1 h-px bg-current" /> ✦ <span className="flex-1 h-px bg-current" />
+          </div>
+          <h3 className="m-0 text-2xl sm:text-3xl font-semibold">O que sugerimos</h3>
+          <p className="m-0 text-[18px] leading-relaxed">Com tudo isso, este é o caminho que o seu mapa sugere, do mais forte para o mais leve:</p>
+          <p className="m-0 text-[18px] leading-relaxed">
+            Você não precisa fazer tudo. Escolha um, por sete dias, e veja o que acontece. A bússola aponta; o timoneiro é você.
+          </p>
+          <div role="radiogroup" aria-label="Escolha um rumo" className="flex flex-col gap-2.5" style={{ fontFamily: 'Inter, sans-serif' }}>
+            {headings.map((h, i) => {
+              const on = pick === i;
+              const atual = sameRumo(currentRumo, h);
+              return (
+                <button
+                  key={`${h.rumo}-${h.area ?? ''}`}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => setPick(i)}
+                  className={`flex items-start gap-3 rounded-xl border-2 p-4 text-left transition-colors ${on ? 'border-purple-600 bg-white' : 'border-purple-200 bg-white/80 hover:bg-white hover:border-purple-400'}`}
+                >
+                  <span
+                    className="w-8 h-8 rounded-full grid place-items-center text-white text-sm font-bold shrink-0"
+                    style={{ background: on ? '#7c3aed' : i === 0 ? SEAL : '#a78bfa' }}
+                  >
+                    {on ? '✓' : i + 1}
+                  </span>
+                  <span className="flex flex-col gap-0.5">
+                    <span className="font-semibold text-gray-900">{h.title}</span>
+                    {h.reasons[0] && <span className="text-sm text-gray-600">{h.reasons[0]}</span>}
+                    {atual && <span className="text-xs font-semibold text-emerald-700">É o rumo da sua Jornada atual</span>}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {pick !== null && headings[pick] && (
+            <div className="flex flex-col gap-2" style={{ fontFamily: 'Inter, sans-serif' }}>
+              <p className="m-0 text-[15px] leading-relaxed text-gray-800">
+                <strong>Como funciona:</strong> durante o dia, você pratica o rumo <strong>{headings[pick].title}</strong>, com as práticas próprias dele, e anota no Diário de
+                Bordo. À noite, as sessões guiadas da Primeira Jornada são a base para qualquer rumo: elas ensinam a relaxar fundo, a acalmar a mente e a manter o foco e a
+                constância naquilo que você escolheu.
+              </p>
+              {currentRumo && !sameRumo(currentRumo, headings[pick]) && (
+                <p className="m-0 text-sm text-gray-700">
+                  Hoje a sua Jornada segue o rumo <strong>{rumoTitle(currentRumo.rumo, currentRumo.area)}</strong>. Na próxima tela você confirma se quer trocar.
+                </p>
+              )}
+              <Link
+                href={voo(headings[pick].rumo, headings[pick].area)}
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-lg bg-purple-600 text-white font-semibold hover:bg-purple-700 no-underline w-full sm:w-fit"
+              >
+                Seguir com este rumo →
+              </Link>
+            </div>
+          )}
+          {pick === null && <p className="m-0 text-sm text-gray-600" style={{ fontFamily: 'Inter, sans-serif' }}>Toque em um rumo para escolher.</p>}
+        </section>
+      )}
     </article>
   );
 }

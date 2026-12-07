@@ -119,6 +119,8 @@ export interface FlightData {
   baseline: Record<string, number>;
   revisao?: { respostas: Record<string, number>; data: string; comentario?: string };
   argonauta?: boolean;
+  /** Jornadas anteriores, guardadas quando a pessoa troca de rumo */
+  anteriores?: Omit<FlightData, 'anteriores'>[];
 }
 
 export function flightFromSaved(raw: any): FlightData | null {
